@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بلانينغ الخدمة — 3 سيمانات</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tab-btn {
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .worker-pill {
+      transition: all 0.15s ease;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .shift-10 {
+      background-color: color-mix(in srgb, var(--warning) 16%, transparent);
+      color: var(--foreground);
+      border: 1px solid color-mix(in srgb, var(--warning) 42%, transparent);
+    }
+    .shift-11 {
+      background-color: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--foreground);
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+    }
+    .shift-N {
+      background-color: color-mix(in srgb, var(--chart-3) 18%, transparent);
+      color: var(--foreground);
+      border: 1px solid color-mix(in srgb, var(--chart-3) 45%, transparent);
+    }
+    .shift-R {
+      background-color: color-mix(in srgb, var(--success) 16%, transparent);
+      color: var(--foreground);
+      border: 1px solid color-mix(in srgb, var(--success) 42%, transparent);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-3xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div class="space-y-0.5 min-w-0">
+          <h1 class="text-lg font-bold tracking-tight">بلانينغ الخدمة — 3 سيمانات</h1>
+          <p id="header-date-line" class="text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+        <span id="current-week-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] shrink-0"></span>
+      </div>
+
+      <!-- Worker Filter -->
+      <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-0.5" role="group" aria-label="اختيار الشخص">
+        <button type="button" data-worker="all" class="worker-pill px-3.5 py-1.5 rounded-full text-xs font-medium border cursor-pointer">الكل</button>
+        <button type="button" data-worker="ayoub" class="worker-pill px-3.5 py-1.5 rounded-full text-xs font-medium border cursor-pointer">أيوب</button>
+        <button type="button" data-worker="simo" class="worker-pill px-3.5 py-1.5 rounded-full text-xs font-medium border cursor-pointer">السيمو</button>
+        <button type="button" data-worker="walid" class="worker-pill px-3.5 py-1.5 rounded-full text-xs font-medium border cursor-pointer">وليد</button>
+      </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="flex items-center gap-1.5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-1 overflow-x-auto whitespace-nowrap" role="tablist">
+      <button type="button" data-tab="today" role="tab" class="tab-btn flex-1 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">اليوم والمنبه</button>
+      <button type="button" data-tab="schedule" role="tab" class="tab-btn flex-1 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">الجدول (3 سيمانات)</button>
+      <button type="button" data-tab="alarms" role="tab" class="tab-btn flex-1 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">المنبهات والسوايع</button>
+    </nav>
+
+    <!-- Toast Feedback -->
+    <div id="toast" class="hidden fixed bottom-4 left-4 right-4 max-w-md mx-auto z-50 bg-[var(--card)] text-[var(--foreground)] border border-[var(--primary)] rounded-xl px-4 py-3 text-xs font-medium shadow-lg text-center"></div>
+
+    <!-- TAB 1: Today & Live Alarm -->
+    <section id="tab-today" class="space-y-4">
+      <div id="today-cards" class="space-y-3"></div>
+
+      <!-- In-app Alarm Panel -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">منبهات داخل التطبيق</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">كتشتغل بصوت وإشعار ملي كيكون التطبيق محلول</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-test-alarm" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 cursor-pointer">جرّب الصوت</button>
+            <button type="button" id="btn-toggle-alarm" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border"></button>
+          </div>
+        </div>
+        <div id="alarm-status-note" class="text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--card-border)]"></div>
+      </div>
+
+      <!-- Direct ICS Download Strip -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="space-y-1">
+          <h2 class="text-sm font-bold">منبهات الهاتف الحقيقية (حتى إلا كان التليفون مسدود)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">تيليشارجي ملف التقويم (.ics) وصيفطو للدراري فواتساب. غير كيحلّوه كيتسجل فالـ Google Calendar ولا Apple Calendar وكيخدمو ليهم لالانارمات كل 3 سيمانات بوحدهم.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" data-download-ics="ayoub" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+            <span>تقويم أيوب (.ics)</span>
+            <span aria-hidden="true">⬇</span>
+          </button>
+          <button type="button" data-download-ics="simo" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+            <span>تقويم السيمو (.ics)</span>
+            <span aria-hidden="true">⬇</span>
+          </button>
+          <button type="button" data-download-ics="walid" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+            <span>تقويم وليد (.ics)</span>
+            <span aria-hidden="true">⬇</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Upcoming Events Preview -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold">التنبيهات الجاية</h2>
+        <div id="upcoming-alarms-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 3-Week Full Schedule -->
+    <section id="tab-schedule" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+            <button type="button" data-week-view="0" class="week-tab px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">السيمانة 1 (أيوب 3 ليالي)</button>
+            <button type="button" data-week-view="1" class="week-tab px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">السيمانة 2 (وليد 3 ليالي)</button>
+            <button type="button" data-week-view="2" class="week-tab px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">السيمانة 3 (السيمو 3 ليالي)</button>
+          </div>
+          <span id="week-view-range" class="text-xs text-[var(--muted-foreground)] tabular-nums"></span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse min-w-[440px]">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="text-right py-2.5 px-2 font-semibold">النهار</th>
+                <th class="text-center py-2.5 px-2 font-semibold" data-col-worker="ayoub">أيوب</th>
+                <th class="text-center py-2.5 px-2 font-semibold" data-col-worker="simo">السيمو</th>
+                <th class="text-center py-2.5 px-2 font-semibold" data-col-worker="walid">وليد</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+          <span class="shift-10 px-2 py-0.5 rounded-md">خروج مع 10</span>
+          <span class="shift-11 px-2 py-0.5 rounded-md">خروج مع 11</span>
+          <span class="shift-N px-2 py-0.5 rounded-md">الليل</span>
+          <span class="shift-R px-2 py-0.5 rounded-md">روبو (راحة)</span>
+        </div>
+      </div>
+
+      <!-- 3-Week Fairness Summary -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold">ملخص المساواة على 3 سيمانات</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse min-w-[420px]">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="text-right py-2 px-2 font-semibold">الشخص</th>
+                <th class="text-center py-2 px-2 font-semibold">خروج مع 10</th>
+                <th class="text-center py-2 px-2 font-semibold">خروج مع 11</th>
+                <th class="text-center py-2 px-2 font-semibold">الليل</th>
+                <th class="text-center py-2 px-2 font-semibold">الروبو</th>
+                <th class="text-center py-2 px-2 font-semibold">أيام الخدمة</th>
+              </tr>
+            </thead>
+            <tbody id="summary-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Hours & Alarm Settings -->
+    <section id="tab-alarms" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">ضبط السوايع وتاريخ البداية</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">بدّل السوايع على حساب الخدمة ديالكم، والملفات (.ics) والعداد كيتبدلو أوتوماتيكياً.</p>
+          </div>
+          <button type="button" id="btn-reset-settings" class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">إعادة الضبط</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block space-y-1 text-xs">
+            <span class="font-medium">تاريخ بداية السيمانة 1 (نهار الاثنين)</span>
+            <input type="date" id="inp-start-date" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] tabular-nums" />
+          </label>
+          <label class="block space-y-1 text-xs">
+            <span class="font-medium">منبه قبل بداية الخدمة</span>
+            <select id="inp-remind-before" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="0">فوقتها بالضبط (0 دقيقة)</option>
+              <option value="15">قبل بـ 15 دقيقة</option>
+              <option value="30">قبل بـ 30 دقيقة</option>
+              <option value="45">قبل بـ 45 دقيقة</option>
+              <option value="60">قبل بـ ساعة (60 دقيقة)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[var(--card-border)]">
+          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--content)] space-y-2">
+            <div class="text-xs font-semibold">توقيت «خروج مع 10»</div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <label class="space-y-1">
+                <span class="text-[var(--muted-foreground)]">الدخول</span>
+                <input type="time" id="inp-s10-start" class="w-full px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] tabular-nums" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-[var(--muted-foreground)]">الخروج</span>
+                <input type="time" id="inp-s10-end" class="w-full px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] tabular-nums" />
+              </label>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--content)] space-y-2">
+            <div class="text-xs font-semibold">توقيت «خروج مع 11»</div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <label class="space-y-1">
+                <span class="text-[var(--muted-foreground)]">الدخول</span>
+                <input type="time" id="inp-s11-start" class="w-full px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] tabular-nums" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-[var(--muted-foreground)]">الخروج</span>
+                <input type="time" id="inp-s11-end" class="w-full px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] tabular-nums" />
+              </label>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--content)] space-y-2">
+            <div class="text-xs font-semibold">توقيت «الليل» (كيفوت نص الليل)</div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <label class="space-y-1">
+                <span class="text-[var(--muted-foreground)]">الدخول</span>
+                <input type="time" id="inp-sN-start" class="w-full px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] tabular-nums" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-[var(--muted-foreground)]">الخروج (الغد)</span>
+                <input type="time" id="inp-sN-end" class="w-full px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] tabular-nums" />
+              </label>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--content)] space-y-2">
+            <div class="text-xs font-semibold">إشعار صباح «الروبو»</div>
+            <label class="block space-y-1 text-xs">
+              <span class="text-[var(--muted-foreground)]">وقت التذكير نهار الروبو</span>
+              <input type="time" id="inp-rest-time" class="w-full px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] tabular-nums" />
+            </label>
+            <p class="text-xs text-[var(--muted-foreground)]">ووقت الخروج من آخر ليلة قبل الروبو كيجي تلقائياً «وقت الخروج للروبو».</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Download & WhatsApp Guide -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold">تيليشارجي منبهات كل واحد وصيفطهم فواتساب</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" data-download-ics="ayoub" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">⬇ أيوب (.ics)</button>
+          <button type="button" data-download-ics="simo" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">⬇ السيمو (.ics)</button>
+          <button type="button" data-download-ics="walid" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">⬇ وليد (.ics)</button>
+        </div>
+        <ol class="list-decimal list-inside space-y-1.5 text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--card-border)]">
+          <li>بدّل السوايع الفوق إلا كانوا مختلفين، وتأكد من «تاريخ بداية السيمانة 1».</li>
+          <li>كليكي على سمية كل واحد باش يتيليشارجا الملف ديالو <span class="font-mono">.ics</span>.</li>
+          <li>صيفط لكل واحد الملف ديالو فواتساب (كل واحد بوحدو).</li>
+          <li>ملي يحلّو فـ <strong>Android</strong> (Google Calendar) أو <strong>iPhone</strong> (Apple Calendar)، يدير <strong>إضافة الكل / Import</strong>. صافي — غيبقاو يوصلوه المنبهات ديال الدخول، الخروج، الليل، والروبو كل 3 سيمانات بوحدهم حتى إلا كان التليفون مسدود.</li>
+        </ol>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'planning_3weeks_v1';
+      const WORKERS = [
+        { id: 'ayoub', name: 'أيوب', restDayIdx: 5 }, // السبت
+        { id: 'simo',  name: 'السيمو', restDayIdx: 6 }, // الأحد
+        { id: 'walid', name: 'وليد', restDayIdx: 4 }  // الجمعة
+      ];
+      const WORKER_MAP = Object.fromEntries(WORKERS.map(w => [w.id, w]));
+      const DAYS = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+      const WEEK_LABELS = [
+        'السيمانة 1 • أيوب 3 ليالي',
+        'السيمانة 2 • وليد 3 ليالي',
+        'السيمانة 3 • السيمو 3 ليالي'
+      ];
+
+      // Exact verified 3-week repeating schedule (Mon=0 ... Sun=6)
+      const SCHEDULE = [
+        // Week 1: أيوب 3 nights (Mon, Wed, Fri)
+        [
+          { ayoub: 'N',  simo: '10', walid: '11' },
+          { ayoub: '11', simo: 'N',  walid: '10' },
+          { ayoub: 'N',  simo: '11', walid: '10' },
+          { ayoub: '11', simo: '10', walid: 'N'  },
+          { ayoub: 'N',  simo: '11', walid: 'R'  },
+          { ayoub: 'R',  simo: 'N',  walid: '11' },
+          { ayoub: '11', simo: 'R',  walid: 'N'  }
+        ],
+        // Week 2: وليد 3 nights (Tue, Thu, Sun)
+        [
+          { ayoub: 'N',  simo: '10', walid: '11' },
+          { ayoub: '11', simo: '10', walid: 'N'  },
+          { ayoub: '10', simo: 'N',  walid: '11' },
+          { ayoub: '10', simo: '11', walid: 'N'  },
+          { ayoub: 'N',  simo: '11', walid: 'R'  },
+          { ayoub: 'R',  simo: 'N',  walid: '11' },
+          { ayoub: '11', simo: 'R',  walid: 'N'  }
+        ],
+        // Week 3: السيمو 3 nights (Mon, Wed, Sat)
+        [
+          { ayoub: '10', simo: 'N',  walid: '11' },
+          { ayoub: 'N',  simo: '11', walid: '10' },
+          { ayoub: '11', simo: 'N',  walid: '10' },
+          { ayoub: '10', simo: '11', walid: 'N'  },
+          { ayoub: 'N',  simo: '11', walid: 'R'  },
+          { ayoub: 'R',  simo: 'N',  walid: '11' },
+          { ayoub: '11', simo: 'R',  walid: 'N'  }
+        ]
+      ];
+
+      const DEFAULT_STATE = {
+        activeTab: 'today',
+        selectedWorker: 'all',
+        viewWeek: 0,
+        alarmEnabled: false,
+        startDate: '2026-12-28', // الاثنين الموالي
+        remindBefore: 30,
+        times: {
+          '10': { start: '14:00', end: '22:00' },
+          '11': { start: '15:00', end: '23:00' },
+          'N':  { start: '23:00', end: '07:00' }
+        },
+        restNotifyTime: '09:00'
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            times: {
+              '10': { ...DEFAULT_STATE.times['10'], ...(parsed.times && parsed.times['10']) },
+              '11': { ...DEFAULT_STATE.times['11'], ...(parsed.times && parsed.times['11']) },
+              'N':  { ...DEFAULT_STATE.times['N'],  ...(parsed.times && parsed.times['N']) }
+            }
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      let state = loadState();
+      const firedKeys = new Set();
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      // Date helpers (local timezone safe)
+      function parseLocalDate(str) {
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d, 0, 0, 0, 0);
+      }
+
+      function addDays(date, n) {
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate() + n, 0, 0, 0, 0);
+      }
+
+      function parseTime(hm) {
+        const [h, m] = hm.split(':').map(Number);
+        return { h, m, mins: h * 60 + m };
+      }
+
+      function combineDateTime(baseDate, hm, extraDays = 0) {
+        const { h, m } = parseTime(hm);
+        return new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + extraDays, h, m, 0, 0);
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function fmtDateShort(d) {
+        return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}`;
+      }
+
+      function fmtICSDateTime(d) {
+        return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
+      }
+
+      function fmtCountdown(ms) {
+        if (ms <= 0) return '00:00:00';
+        const totalSec = Math.floor(ms / 1000);
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+      }
+
+      function diffDaysFromStart(date) {
+        const start = parseLocalDate(state.startDate);
+        const cur = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
+        return Math.round((cur.getTime() - start.getTime()) / 86400000);
+      }
+
+      function getCycleSlot(date) {
+        const diff = diffDaysFromStart(date);
+        const mod = ((diff % 21) + 21) % 21;
+        return { weekIdx: Math.floor(mod / 7), dayIdx: mod % 7, cycleDay: mod };
+      }
+
+      function getShiftMeta(code) {
+        if (code === '10') return { label: 'خروج مع 10', cls: 'shift-10', icon: '🌤️' };
+        if (code === '11') return { label: 'خروج مع 11', cls: 'shift-11', icon: '🌆' };
+        if (code === 'N')  return { label: 'الليل', cls: 'shift-N', icon: '🌙' };
+        return { label: 'روبو (راحة)', cls: 'shift-R', icon: '🎉' };
+      }
+
+      function getShiftInterval(baseDate, code) {
+        const t = state.times[code];
+        const st = combineDateTime(baseDate, t.start);
+        const stM = parseTime(t.start).mins;
+        const enM = parseTime(t.end).mins;
+        const en = combineDateTime(baseDate, t.end, enM <= stM ? 1 : 0);
+        return { start: st, end: en, startStr: t.start, endStr: t.end, overnight: enM <= stM };
+      }
+
+      function isPreRestNight(workerId, dayIdx, code) {
+        if (code !== 'N') return false;
+        return ((dayIdx + 1) % 7) === WORKER_MAP[workerId].restDayIdx;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+      }
+
+      // Gentle Web Audio chime (no external files needed!)
+      function playChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            const t0 = ctx.currentTime + i * 0.16;
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.exponentialRampToValueAtTime(0.18, t0 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.45);
+          });
+        } catch (e) {}
+      }
+
+      function triggerBrowserNotification(title, body) {
+        playChime();
+        showToast(`${title} — ${body}`);
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try { new Notification(title, { body }); } catch (e) {}
+        }
+      }
+
+      // Build upcoming alarm events for the next N days
+      function getUpcomingAlarms(workerIds, now, daysAhead = 3) {
+        const events = [];
+        const baseToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const remindMs = state.remindBefore * 60000;
+
+        for (let offset = -1; offset <= daysAhead; offset++) {
+          const d = addDays(baseToday, offset);
+          const { weekIdx, dayIdx } = getCycleSlot(d);
+          const row = SCHEDULE[weekIdx][dayIdx];
+
+          workerIds.forEach(wid => {
+            const wName = WORKER_MAP[wid].name;
+            const code = row[wid];
+            if (code === 'R') {
+              const t = combineDateTime(d, state.restNotifyTime);
+              events.push({
+                key: `${wid}-R-${fmtDateShort(d)}`,
+                time: t,
+                workerId: wid,
+                workerName: wName,
+                kind: 'rest',
+                badge: 'روبو',
+                cls: 'shift-R',
+                title: `اليوم روبو — ${wName}`,
+                desc: `بصحتك الراحة نهار ${DAYS[dayIdx]}`
+              });
+            } else {
+              const iv = getShiftInterval(d, code);
+              const meta = getShiftMeta(code);
+              const preRest = isPreRestNight(wid, dayIdx, code);
+
+              if (state.remindBefore > 0) {
+                events.push({
+                  key: `${wid}-${code}-PRE-${fmtDateShort(d)}`,
+                  time: new Date(iv.start.getTime() - remindMs),
+                  workerId: wid,
+                  workerName: wName,
+                  kind: 'pre',
+                  badge: meta.label,
+                  cls: meta.cls,
+                  title: code === 'N' ? `تذكير: الليل قريب — ${wName}` : `تذكير: الخدمة قريبة — ${wName}`,
+                  desc: `الدخول مع ${iv.startStr} (بعد ${state.remindBefore} دقيقة)`
+                });
+              }
+
+              events.push({
+                key: `${wid}-${code}-ST-${fmtDateShort(d)}`,
+                time: iv.start,
+                workerId: wid,
+                workerName: wName,
+                kind: 'start',
+                badge: meta.label,
+                cls: meta.cls,
+                title: code === 'N' ? `بداية شيفت الليل — ${wName}` : `بداية الخدمة (${meta.label}) — ${wName}`,
+                desc: `من ${iv.startStr} حتى ${iv.endStr}`
+              });
+
+              events.push({
+                key: `${wid}-${code}-EN-${fmtDateShort(d)}`,
+                time: iv.end,
+                workerId: wid,
+                workerName: wName,
+                kind: 'end',
+                badge: preRest ? 'خروج للروبو' : 'وقت الخروج',
+                cls: preRest ? 'shift-R' : meta.cls,
+                title: preRest ? `سالات الليلة (خروج للروبو) — ${wName}` : `وقت الخروج — ${wName}`,
+                desc: preRest ? `بصحتك الروبو ديال ${DAYS[(dayIdx + 1) % 7]}!` : `نهاية ${meta.label} مع ${iv.endStr}`
+              });
+            }
+          });
+        }
+
+        return events
+          .filter(e => e.time.getTime() >= now.getTime() - 60000)
+          .sort((a, b) => a.time.getTime() - b.time.getTime());
+      }
+
+      // Generate RFC-5545 .ics file (works on Android Google Calendar & iPhone Apple Calendar!)
+      function generateICS(workerId) {
+        const w = WORKER_MAP[workerId];
+        const startMonday = parseLocalDate(state.startDate);
+        const lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Planning3Weeks//Darija//AR',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH',
+          `X-WR-CALNAME:بلانينغ ${w.name} (3 سيمانات)`
+        ];
+
+        const remindMin = Number(state.remindBefore) || 0;
+        const stamp = fmtICSDateTime(new Date());
+
+        function esc(s) {
+          return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,');
+        }
+
+        function pushEvent({ uid, dtStart, dtEnd, summary, description, rrule, alarms }) {
+          lines.push('BEGIN:VEVENT');
+          lines.push(`UID:${uid}`);
+          lines.push(`DTSTAMP:${stamp}`);
+          lines.push(`DTSTART:${fmtICSDateTime(dtStart)}`);
+          lines.push(`DTEND:${fmtICSDateTime(dtEnd)}`);
+          if (rrule) lines.push(`RRULE:${rrule}`);
+          lines.push(`SUMMARY:${esc(summary)}`);
+          if (description) lines.push(`DESCRIPTION:${esc(description)}`);
+          alarms.forEach(a => {
+            lines.push('BEGIN:VALARM');
+            lines.push('ACTION:DISPLAY');
+            lines.push(`DESCRIPTION:${esc(a.desc)}`);
+            lines.push(`TRIGGER:${a.trigger}`);
+            lines.push('END:VALARM');
+          });
+          lines.push('END:VEVENT');
+        }
+
+        // Work shifts (21-day repeating cycle via RRULE:FREQ=WEEKLY;INTERVAL=3)
+        for (let wk = 0; wk < 3; wk++) {
+          for (let d = 0; d < 7; d++) {
+            const code = SCHEDULE[wk][d][workerId];
+            const date = addDays(startMonday, wk * 7 + d);
+
+            if (code === 'R') {
+              // Weekly rest day reminder (same day every week!)
+              if (wk === 0) {
+                const restStart = combineDateTime(date, state.restNotifyTime);
+                const restEnd = new Date(restStart.getTime() + 15 * 60000);
+                pushEvent({
+                  uid: `${workerId}-rest-${d}@planning3w`,
+                  dtStart: restStart,
+                  dtEnd: restEnd,
+                  summary: `🎉 روبو ${w.name} (${DAYS[d]})`,
+                  description: `اليوم يوم الراحة ديالك يا ${w.name}. بصحتك الروبو!`,
+                  rrule: 'FREQ=WEEKLY;INTERVAL=1',
+                  alarms: [{ trigger: 'PT0M', desc: `اليوم روبو ${w.name}!` }]
+                });
+              }
+              continue;
+            }
+
+            const iv = getShiftInterval(date, code);
+            const meta = getShiftMeta(code);
+            const preRest = isPreRestNight(workerId, d, code);
+
+            // 1) Start shift event with start alarms
+            const startAlarms = [{ trigger: 'PT0M', desc: code === 'N' ? `بداية الليل — ${w.name}` : `بداية الخدمة (${meta.label}) — ${w.name}` }];
+            if (remindMin > 0) {
+              startAlarms.unshift({
+                trigger: `-PT${remindMin}M`,
+                desc: `باقي ${remindMin} دقيقة على ${meta.label} (${iv.startStr})`
+              });
+            }
+
+            pushEvent({
+              uid: `${workerId}-w${wk}-d${d}-start@planning3w`,
+              dtStart: iv.start,
+              dtEnd: iv.end,
+              summary: `${meta.icon} ${meta.label} — ${w.name} (س${wk + 1})`,
+              description: `الخدمة من ${iv.startStr} حتى ${iv.endStr}${preRest ? ' — من بعد هاد الليلة غتخرج الروبو!' : ''}`,
+              rrule: 'FREQ=WEEKLY;INTERVAL=3',
+              alarms: startAlarms
+            });
+
+            // 2) Dedicated Exit Alarm event (guarantees Google Calendar & Apple Calendar both ring on shift END!)
+            const exitEnd = new Date(iv.end.getTime() + 10 * 60000);
+            const exitTitle = preRest
+              ? `🎉 خروج للروبو — ${w.name}`
+              : `⏰ وقت الخروج (${meta.label}) — ${w.name}`;
+            const exitDesc = preRest
+              ? `سالات الليلة! دابا غادي تخرج الروبو ديالك (${DAYS[(d + 1) % 7]}).`
+              : `سالات الخدمة ديالك مع ${iv.endStr}.`;
+
+            pushEvent({
+              uid: `${workerId}-w${wk}-d${d}-end@planning3w`,
+              dtStart: iv.end,
+              dtEnd: exitEnd,
+              summary: exitTitle,
+              description: exitDesc,
+              rrule: 'FREQ=WEEKLY;INTERVAL=3',
+              alarms: [{ trigger: 'PT0M', desc: exitTitle }]
+            });
+          }
+        }
+
+        lines.push('END:VCALENDAR');
+        return lines.join('\r\n');
+      }
+
+      function downloadICS(workerId) {
+        const ics = generateICS(workerId);
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `monabeh_${workerId}_3weeks.ics`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`تيليشارجا ملف المنبهات ديال ${WORKER_MAP[workerId].name}! صيفطو ليه فواتساب.`);
+      }
+
+      // Render Helpers
+      function getActiveWorkerIds() {
+        return state.selectedWorker === 'all' ? WORKERS.map(w => w.id) : [state.selectedWorker];
+      }
+
+      function renderHeaderAndNav() {
+        const now = new Date();
+        const { weekIdx, dayIdx } = getCycleSlot(now);
+        document.getElementById('header-date-line').textContent = `${DAYS[dayIdx]} ${fmtDateShort(now)} • كيتعاود أوتوماتيكياً كل 3 سيمانات`;
+        document.getElementById('current-week-badge').textContent = WEEK_LABELS[weekIdx];
+
+        document.querySelectorAll('.worker-pill').forEach(btn => {
+          const active = btn.dataset.worker === state.selectedWorker;
+          btn.className = 'worker-pill px-3.5 py-1.5 rounded-full text-xs font-medium border cursor-pointer ' + (
+            active
+              ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+              : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--secondary)]'
+          );
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.className = 'tab-btn flex-1 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer ' + (
+            active
+              ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+              : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+          );
+        });
+
+        ['today', 'schedule', 'alarms'].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle('hidden', state.activeTab !== t);
+        });
+      }
+
+      function renderToday() {
+        const now = new Date();
+        const todayBase = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const tomorrowBase = addDays(todayBase, 1);
+        const tSlot = getCycleSlot(todayBase);
+        const tmSlot = getCycleSlot(tomorrowBase);
+        const ids = getActiveWorkerIds();
+
+        const container = document.getElementById('today-cards');
+        container.innerHTML = ids.map(wid => {
+          const w = WORKER_MAP[wid];
+          const code = SCHEDULE[tSlot.weekIdx][tSlot.dayIdx][wid];
+          const tmCode = SCHEDULE[tmSlot.weekIdx][tmSlot.dayIdx][wid];
+          const meta = getShiftMeta(code);
+          const tmMeta = getShiftMeta(tmCode);
+          const preRest = isPreRestNight(wid, tSlot.dayIdx, code);
+
+          let statusLine = '';
+          let countdownLabel = '';
+          let countdownVal = '';
+
+          if (code === 'R') {
+            statusLine = 'اليوم نهار الراحة ديالك!';
+            const nextList = getUpcomingAlarms([wid], now, 3).filter(e => e.kind === 'start');
+            if (nextList[0]) {
+              countdownLabel = 'باقي للخدمة الجاية';
+              countdownVal = fmtCountdown(nextList[0].time.getTime() - now.getTime());
+            }
+          } else {
+            const iv = getShiftInterval(todayBase, code);
+            if (now < iv.start) {
+              statusLine = `الدخول مع ${iv.startStr} • الخروج مع ${iv.endStr}${iv.overnight ? ' (الغد)' : ''}`;
+              countdownLabel = code === 'N' ? 'باقي لبداية الليل' : 'باقي للدخول للخدمة';
+              countdownVal = fmtCountdown(iv.start.getTime() - now.getTime());
+            } else if (now >= iv.start && now < iv.end) {
+              statusLine = `خدام دابا • الخروج مع ${iv.endStr}`;
+              countdownLabel = preRest ? 'باقي للخروج للروبو' : 'باقي لوقت الخروج';
+              countdownVal = fmtCountdown(iv.end.getTime() - now.getTime());
+            } else {
+              statusLine = `سالات خدمة اليوم مع ${iv.endStr}`;
+              const nextList = getUpcomingAlarms([wid], now, 3).filter(e => e.kind === 'start' || e.kind === 'rest');
+              if (nextList[0]) {
+                countdownLabel = nextList[0].kind === 'rest' ? 'باقي لإشعار الروبو' : 'باقي للخدمة الجاية';
+                countdownVal = fmtCountdown(nextList[0].time.getTime() - now.getTime());
+              }
+            }
+          }
+
+          return `
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-base font-bold">${w.name}</span>
+                  <span class="${meta.cls} px-2.5 py-0.5 rounded-full text-xs font-semibold">${meta.icon} ${meta.label}</span>
+                  ${preRest ? '<span class="shift-R px-2 py-0.5 rounded-full text-xs font-medium">الغد روبو</span>' : ''}
+                </div>
+                <span class="text-xs text-[var(--muted-foreground)]">غدا: ${tmMeta.icon} ${tmMeta.label}</span>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+                <span class="text-xs text-[var(--muted-foreground)]">${statusLine}</span>
+                ${countdownVal ? `
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-[var(--muted-foreground)]">${countdownLabel}:</span>
+                    <span class="font-mono text-sm font-bold tabular-nums px-2 py-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">${countdownVal}</span>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Alarm Toggle button state
+        const toggleBtn = document.getElementById('btn-toggle-alarm');
+        const noteEl = document.getElementById('alarm-status-note');
+        if (state.alarmEnabled) {
+          toggleBtn.textContent = 'منبه التطبيق: شاعل';
+          toggleBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border bg-[var(--success)] text-[var(--primary-foreground)] border-[var(--success)]';
+          const permText = ('Notification' in window)
+            ? (Notification.permission === 'granted' ? 'إشعارات المتصفح مفعّلة.' : 'غير صوت التطبيق خدام دابا (فعّل إشعارات المتصفح إلا بغيتي).')
+            : 'الصوت داخل الصفحة خدام.';
+          noteEl.textContent = `مفعّل لـ ${state.selectedWorker === 'all' ? 'كلشي (أيوب، السيمو، وليد)' : WORKER_MAP[state.selectedWorker].name}. ${permText}`;
+        } else {
+          toggleBtn.textContent = 'شعّل منبه التطبيق';
+          toggleBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]';
+          noteEl.textContent = 'طافي دابا. باش يوصلك المنبه حتى إلا كان الهاتف مسدود، تيليشارجي ملف (.ics) لتحت.';
+        }
+
+        // Upcoming alarms list (next 6)
+        const up = getUpcomingAlarms(ids, now, 3).slice(0, 6);
+        const listEl = document.getElementById('upcoming-alarms-list');
+        if (!up.length) {
+          listEl.innerHTML = '<p class="text-xs text-[var(--muted-foreground)]">ما كاين حتى منبه قريب.</p>';
+        } else {
+          listEl.innerHTML = up.map(ev => {
+            const evDay = DAYS[(ev.time.getDay() + 6) % 7];
+            const evTime = `${pad2(ev.time.getHours())}:${pad2(ev.time.getMinutes())}`;
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]">
+                <div class="min-w-0 space-y-0.5">
+                  <div class="text-xs font-semibold truncate">${ev.title}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] truncate">${ev.desc}</div>
+                </div>
+                <div class="text-left shrink-0 space-y-0.5">
+                  <div class="font-mono text-xs font-bold tabular-nums">${evTime}</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">${evDay} ${fmtDateShort(ev.time)}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderSchedule() {
+        const now = new Date();
+        const curSlot = getCycleSlot(now);
+        const wk = state.viewWeek;
+
+        document.querySelectorAll('.week-tab').forEach(btn => {
+          const active = Number(btn.dataset.weekView) === wk;
+          btn.className = 'week-tab px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ' + (
+            active
+              ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+              : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]'
+          );
+        });
+
+        // Compute displayed week dates closest to today's cycle
+        const startMon = parseLocalDate(state.startDate);
+        const diff = diffDaysFromStart(now);
+        const cycleNum = Math.floor(diff / 21);
+        const wkStart = addDays(startMon, cycleNum * 21 + wk * 7);
+        const wkEnd = addDays(wkStart, 6);
+        document.getElementById('week-view-range').textContent = `${fmtDateShort(wkStart)} — ${fmtDateShort(wkEnd)}`;
+
+        document.querySelectorAll('[data-col-worker]').forEach(th => {
+          const dim = state.selectedWorker !== 'all' && state.selectedWorker !== th.dataset.colWorker;
+          th.classList.toggle('opacity-40', dim);
+        });
+
+        const tbody = document.getElementById('schedule-table-body');
+        tbody.innerHTML = SCHEDULE[wk].map((row, dIdx) => {
+          const isToday = wk === curSlot.weekIdx && dIdx === curSlot.dayIdx;
+          const dDate = addDays(wkStart, dIdx);
+          const cells = WORKERS.map(w => {
+            const code = row[w.id];
+            const meta = getShiftMeta(code);
+            const dim = state.selectedWorker !== 'all' && state.selectedWorker !== w.id;
+            const timeHint = code === 'R' ? 'راحة' : `${state.times[code].start}–${state.times[code].end}`;
+            return `
+              <td class="py-2 px-1.5 text-center ${dim ? 'opacity-35' : ''}">
+                <div class="${meta.cls} rounded-lg px-2 py-1.5 inline-flex flex-col items-center justify-center min-w-[92px]">
+                  <span class="font-semibold leading-tight">${meta.label}</span>
+                  <span class="text-xs opacity-80 tabular-nums">${timeHint}</span>
+                </div>
+              </td>
+            `;
+          }).join('');
+
+          return `
+            <tr class="border-b border-[var(--card-border)] ${isToday ? 'bg-[var(--secondary)]' : ''}">
+              <td class="py-2 px-2 font-semibold whitespace-nowrap">
+                <div>${DAYS[dIdx]} ${isToday ? '<span class="text-xs text-[var(--primary)]">• اليوم</span>' : ''}</div>
+                <div class="text-xs font-normal text-[var(--muted-foreground)] tabular-nums">${fmtDateShort(dDate)}</div>
+              </td>
+              ${cells}
+            </tr>
+          `;
+        }).join('');
+
+        // Summary counts across all 3 weeks
+        const sBody = document.getElementById('summary-table-body');
+        sBody.innerHTML = WORKERS.map(w => {
+          const cnt = { '10': 0, '11': 0, 'N': 0, 'R': 0 };
+          for (let wi = 0; wi < 3; wi++) {
+            for (let di = 0; di < 7; di++) {
+              cnt[SCHEDULE[wi][di][w.id]]++;
+            }
+          }
+          const dim = state.selectedWorker !== 'all' && state.selectedWorker !== w.id;
+          return `
+            <tr class="border-b border-[var(--card-border)] ${dim ? 'opacity-40' : ''}">
+              <td class="py-2.5 px-2 font-semibold">${w.name}</td>
+              <td class="py-2.5 px-2 text-center tabular-nums">${cnt['10']}</td>
+              <td class="py-2.5 px-2 text-center tabular-nums">${cnt['11']}</td>
+              <td class="py-2.5 px-2 text-center tabular-nums font-semibold">${cnt['N']}</td>
+              <td class="py-2.5 px-2 text-center tabular-nums">${cnt['R']}</td>
+              <td class="py-2.5 px-2 text-center tabular-nums">${cnt['10'] + cnt['11'] + cnt['N']} يوم</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function syncSettingsInputs() {
+        document.getElementById('inp-start-date').value = state.startDate;
+        document.getElementById('inp-remind-before').value = String(state.remindBefore);
+        document.getElementById('inp-s10-start').value = state.times['10'].start;
+        document.getElementById('inp-s10-end').value = state.times['10'].end;
+        document.getElementById('inp-s11-start').value = state.times['11'].start;
+        document.getElementById('inp-s11-end').value = state.times['11'].end;
+        document.getElementById('inp-sN-start').value = state.times['N'].start;
+        document.getElementById('inp-sN-end').value = state.times['N'].end;
+        document.getElementById('inp-rest-time').value = state.restNotifyTime;
+      }
+
+      function renderAll() {
+        renderHeaderAndNav();
+        renderToday();
+        renderSchedule();
+      }
+
+      // Check in-app alarms every second while open
+      function checkLiveAlarms() {
+        if (!state.alarmEnabled) return;
+        const now = new Date();
+        const ids = getActiveWorkerIds();
+        const upcoming = getUpcomingAlarms(ids, now, 1);
+        upcoming.forEach(ev => {
+          const diff = ev.time.getTime() - now.getTime();
+          if (diff <= 0 && diff > -15000 && !firedKeys.has(ev.key)) {
+            firedKeys.add(ev.key);
+            triggerBrowserNotification(ev.title, ev.desc);
+          }
+        });
+      }
+
+      // Wire events
+      document.querySelectorAll('.worker-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedWorker = btn.dataset.worker;
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.week-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.viewWeek = Number(btn.dataset.weekView);
+          saveState();
+          renderSchedule();
+        });
+      });
+
+      document.querySelectorAll('[data-download-ics]').forEach(btn => {
+        btn.addEventListener('click', () => downloadICS(btn.dataset.downloadIcs));
+      });
+
+      document.getElementById('btn-test-alarm').addEventListener('click', () => {
+        triggerBrowserNotification('تجربة المنبه', 'هاكا غادي يوصل التنبيه ديال الدخول أو الخروج أو الليل!');
+      });
+
+      document.getElementById('btn-toggle-alarm').addEventListener('click', async () => {
+        state.alarmEnabled = !state.alarmEnabled;
+        if (state.alarmEnabled && 'Notification' in window && Notification.permission === 'default') {
+          try { await Notification.requestPermission(); } catch (e) {}
+        }
+        saveState();
+        renderToday();
+        showToast(state.alarmEnabled ? 'تم تشغيل منبهات داخل التطبيق.' : 'تم إيقاف منبهات داخل التطبيق.');
+      });
+
+      function bindTimeInput(id, setter) {
+        document.getElementById(id).addEventListener('change', (e) => {
+          if (!e.target.value) return;
+          setter(e.target.value);
+          saveState();
+          renderAll();
+        });
+      }
+
+      bindTimeInput('inp-start-date', v => { state.startDate = v; });
+      bindTimeInput('inp-remind-before', v => { state.remindBefore = Number(v); });
+      bindTimeInput('inp-s10-start', v => { state.times['10'].start = v; });
+      bindTimeInput('inp-s10-end', v => { state.times['10'].end = v; });
+      bindTimeInput('inp-s11-start', v => { state.times['11'].start = v; });
+      bindTimeInput('inp-s11-end', v => { state.times['11'].end = v; });
+      bindTimeInput('inp-sN-start', v => { state.times['N'].start = v; });
+      bindTimeInput('inp-sN-end', v => { state.times['N'].end = v; });
+      bindTimeInput('inp-rest-time', v => { state.restNotifyTime = v; });
+
+      document.getElementById('btn-reset-settings').addEventListener('click', () => {
+        state.startDate = DEFAULT_STATE.startDate;
+        state.remindBefore = DEFAULT_STATE.remindBefore;
+        state.times = JSON.parse(JSON.stringify(DEFAULT_STATE.times));
+        state.restNotifyTime = DEFAULT_STATE.restNotifyTime;
+        saveState();
+        syncSettingsInputs();
+        renderAll();
+        showToast('تمت إعادة الضبط الافتراضي.');
+      });
+
+      // Set initial viewed week to current cycle week
+      state.viewWeek = getCycleSlot(new Date()).weekIdx;
+      syncSettingsInputs();
+      renderAll();
+
+      setInterval(() => {
+        if (state.activeTab === 'today') renderToday();
+        checkLiveAlarms();
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
